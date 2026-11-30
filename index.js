@@ -4790,8 +4790,16 @@ html,body{background:#0c0d13;overscroll-behavior-y:none}
 .about-stats{grid-column:1 / -1;max-width:750px;width:100%;margin:18px auto 0}
 @media(prefers-reduced-motion:reduce){.about-track{transition:none}}
 
+.about{grid-template-columns:minmax(0,280px) minmax(0,1fr)}
+.about-gallery{width:100%;max-width:280px;justify-self:center}
+.about-track{display:grid;transform:none;transition:none;will-change:auto}
+.about-track img{grid-area:1/1;opacity:0;transition:opacity 1.2s ease;width:100%;height:auto}
+.about-track img[aria-hidden="false"]{opacity:1}
+@media(max-width:700px){.about{grid-template-columns:1fr}.about-gallery{max-width:220px}}
+@media(prefers-reduced-motion:reduce){.about-track img{transition:none}}
+
 `;
-var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});\ndocument.querySelectorAll('.about-gallery').forEach(function(gallery) {\n  var index=0, paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n  var images=gallery.querySelectorAll('.about-track img');\n  var pause=gallery.querySelector('.portrait-pause');\n  function show(next) {\n    index=(next+images.length)%images.length;\n    gallery.querySelector('.about-track').style.transform='translateX(-'+(100*index)+'%)';\n    images.forEach(function(img,i){img.setAttribute('aria-hidden',String(i!==index));img.inert=i!==index;});\n    gallery.querySelector('.portrait-count').textContent=(index+1)+' / '+images.length;\n  }\n  function label(){pause.textContent=paused?'Play slideshow':'Pause slideshow';}\n  label();\n  gallery.querySelectorAll('[data-step]').forEach(function(button){button.addEventListener('click',function(){paused=true;label();show(index+Number(button.dataset.step));});});\n  pause.addEventListener('click',function(){paused=!paused;label();});\n  setInterval(function(){if(!paused&&!document.hidden&&!gallery.matches(':hover')&&!gallery.contains(document.activeElement))show(index+1);},5500);\n});\n";
+var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});\ndocument.querySelectorAll('.about-gallery').forEach(function(gallery){\n var images=gallery.querySelectorAll('.about-track img'),index=0;\n var motion=window.matchMedia('(prefers-reduced-motion: reduce)');\n setInterval(function(){\n  if(motion.matches||document.hidden||gallery.matches(':hover'))return;\n  index=(index+1)%images.length;\n  images.forEach(function(img,i){img.setAttribute('aria-hidden',String(i!==index));img.inert=i!==index;});\n },5500);\n});";
 
 // src/pages/landing.tsx
 var STATS = [
@@ -4822,12 +4830,6 @@ function AboutGallery() {
     jsxDEV("div", { class: "about-track", children: [
       jsxDEV("img", { src: "/media/about-standing.jpg", alt: "DJ Chan holding a DJ controller over his shoulder", width: 776, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "false" }),
       jsxDEV("img", { src: "/media/about-seated.jpg", alt: "DJ Chan seated with his DJ controller", width: 783, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "true", inert: true })
-    ] }),
-    jsxDEV("div", { class: "gallery-controls", children: [
-      jsxDEV("button", { type: "button", "data-step": "-1", "aria-label": "Previous portrait", children: "←" }),
-      jsxDEV("span", { class: "portrait-count", "aria-live": "off", children: "1 / 2" }),
-      jsxDEV("button", { type: "button", "data-step": "1", "aria-label": "Next portrait", children: "→" }),
-      jsxDEV("button", { type: "button", class: "portrait-pause", children: "Pause slideshow" })
     ] })
   ] });
 }
