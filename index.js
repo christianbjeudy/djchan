@@ -4475,7 +4475,9 @@ var Footer = /* @__PURE__ */ __name((p) => /* @__PURE__ */ jsxDEV("footer", { cl
   /* @__PURE__ */ jsxDEV("div", { class: "foot-links", children: [
     /* @__PURE__ */ jsxDEV("a", { href: "https://www.instagram.com/frandypeter64/", children: "Instagram" }),
     /* @__PURE__ */ jsxDEV("a", { href: p.tiktok, children: "TikTok" }),
-    /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail })
+    /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail }),
+    jsxDEV("a", { href: "/admin", children: "Admin" }),
+    jsxDEV("a", { class: "footer-credit", href: "https://christianbjeudy.com", target: "_blank", rel: "noopener noreferrer", children: "Made by christianbjeudy.com" })
   ] }),
   /* @__PURE__ */ jsxDEV("p", { class: "muted", children: [
     "\xA9 ",
@@ -4779,6 +4781,7 @@ html,body{background:#0c0d13;overscroll-behavior-y:none}
 @keyframes star-glint{0%,20%{opacity:.22}55%{opacity:1}100%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.hero-scene .skyline,.hero-scene .starfield::before,.hero-scene .starfield::after{animation:none}}
 
+.footer-credit,.d-foot .foot-links a.footer-credit{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #896a40;border-radius:6px;color:#f4dda0;font-size:12px;line-height:1.4;min-height:40px}.footer-credit:hover{background:#d4af5715}.foot-links{align-items:center}
 `;
 var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});";
 
@@ -4922,7 +4925,9 @@ var Landing = /* @__PURE__ */ __name((p) => {
             /* @__PURE__ */ jsxDEV("nav", { class: "foot-links", "aria-label": "Social and contact", children: [
               /* @__PURE__ */ jsxDEV("a", { href: "https://www.instagram.com/frandypeter64/", children: "Instagram" }),
               /* @__PURE__ */ jsxDEV("a", { href: p.tiktok, children: "TikTok" }),
-              /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail })
+              /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail }),
+    jsxDEV("a", { href: "/admin", children: "Admin" }),
+    jsxDEV("a", { class: "footer-credit", href: "https://christianbjeudy.com", target: "_blank", rel: "noopener noreferrer", children: "Made by christianbjeudy.com" })
             ] }),
             /* @__PURE__ */ jsxDEV("p", { class: "muted", style: "margin:0;font-size:14px", children: [
               "\xA9 ",
