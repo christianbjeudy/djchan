@@ -3401,7 +3401,7 @@ var deleteCookie = /* @__PURE__ */ __name((c, name, opt) => {
 }, "deleteCookie");
 
 // src/services.ts
-var SERVICES = [
+var DEFAULT_SERVICES = [
   {
     id: "party",
     occasion: "Private parties",
@@ -3447,16 +3447,16 @@ var SERVICES = [
     features: ["Up to 6 hours", "Professional setup", "Custom playlist", "On time, every time"]
   }
 ];
-function getService(id) {
-  return SERVICES.find((s) => s.id === id);
+function getService(id, services = DEFAULT_SERVICES) {
+  return services.find((s) => s.id === id);
 }
 __name(getService, "getService");
 function money(cents, currency = "usd") {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currency.toUpperCase(),
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
   }).format(cents / 100);
 }
 __name(money, "money");
@@ -3479,6 +3479,7 @@ async function createCheckoutSession(p) {
     method: "POST",
     headers: {
       Authorization: `Bearer ${p.secretKey}`,
+      ...(p.idempotencyKey ? { "Idempotency-Key": p.idempotencyKey } : {}),
       "Content-Type": "application/x-www-form-urlencoded"
     },
     body: body.toString()
@@ -4473,7 +4474,7 @@ var Header = /* @__PURE__ */ __name(() => /* @__PURE__ */ jsxDEV("header", { cla
 var Footer = /* @__PURE__ */ __name((p) => /* @__PURE__ */ jsxDEV("footer", { class: "site-foot", children: [
   /* @__PURE__ */ jsxDEV("img", { src: "/logo.svg", alt: "", width: "40", height: "40", "aria-hidden": "true" }),
   /* @__PURE__ */ jsxDEV("div", { class: "foot-links", children: [
-    /* @__PURE__ */ jsxDEV("a", { href: "https://www.instagram.com/frandypeter64/", children: "Instagram" }),
+    /* @__PURE__ */ jsxDEV("a", { href: p.instagram, children: "Instagram" }),
     /* @__PURE__ */ jsxDEV("a", { href: p.tiktok, children: "TikTok" }),
     /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail }),
     jsxDEV("a", { href: "/admin", children: "Admin" }),
@@ -4804,7 +4805,28 @@ html,body{background:#0c0d13;overscroll-behavior-y:none}
  .about>div:not(.about-stats){grid-column:1;grid-row:1}
 }
 
-.about-stats{max-width:none;margin:24px 0 0;gap:12px}.about-stats .stat-big{padding:18px 10px}
+.about-stats{max-width:none;margin:24px 0 0;gap:12px}.about-stats .stat-big{padding:18px 10px}/* Studio administration */
+.admin-shell{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr);background:#111218;color:#ece9e2}
+.admin-sidebar{border-right:1px solid #3a3429;background:#17171c;padding:28px 16px;display:flex;flex-direction:column;gap:28px}
+.admin-brand{display:flex;align-items:center;gap:12px;color:#f1dfb6;font-weight:800;letter-spacing:2px}
+.admin-brand small{display:block;font-size:9px;letter-spacing:3px;margin-top:5px}
+.admin-sidebar nav{display:grid;gap:5px}.admin-sidebar nav a,.sidebar-bottom>a{padding:10px 12px;border-radius:7px;color:#c1bfba;font-size:14px}
+.admin-sidebar nav a.active{background:#d4af5722;color:#f1dfb6;border-left:2px solid #d4af57}
+.sidebar-bottom{display:grid;gap:18px;margin-top:auto}.sidebar-bottom form{margin:0}
+.admin-main{min-width:0;padding:38px clamp(18px,4vw,54px);max-width:1500px;width:100%}
+.admin-kicker{letter-spacing:3px;font-size:10px;color:#d4af57}.admin-heading h1{font:400 38px/1.1 Georgia,serif;margin:10px 0}
+.admin-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.admin-tile,.admin-panel,.metric{border:1px solid #454035;border-radius:14px;background:linear-gradient(140deg,#25242a,#1a1b22);padding:22px;color:#ece9e2;min-width:0}
+.admin-tile:hover{border-color:#d4af57}.admin-tile p{font-size:13px;color:#aaa9a5;margin:10px 0 0}.tile-arrow{float:right;color:#d4af57}
+.admin-panel{margin:22px 0}.admin-panel h2{font-size:21px;margin-top:0}.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric strong{display:block;font-size:28px;color:#f1dfb6}.metric span{font-size:12px;color:#bbb}
+.editor-form{max-width:100%;margin:20px 0}.editor-form>.btn{align-self:flex-start}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.edit-field{min-width:0;color:#c9c6bf;font-size:13px}.edit-field input,.edit-field textarea{margin-top:6px;font-size:15px;background:#101117;color:#f4f0e7}.edit-field textarea{resize:vertical}
+.admin-panel legend{font-size:21px;color:#f1dfb6;padding:0 10px}.media-row{border-bottom:1px solid #3a3429;padding-bottom:12px;margin-bottom:12px}.table-scroll{overflow:auto}.text-link{color:#f1dfb6}
+.legacy-admin>.wrap{max-width:none!important;padding:0}.legacy-admin>.wrap>.tabler,.legacy-admin>.wrap>.stat-grid{display:none}.legacy-view.bookings .admin-events,.legacy-view.events .admin-bookings{display:none}.legacy-admin .panel{background:#1b1c23}
+.invoice-page{max-width:1000px;margin:auto;padding:25px 20px 60px}.invoice-paper{margin-top:20px;background:#fff;color:#242424;padding:38px;border-radius:12px}.invoice-paper h1{letter-spacing:3px}.invoice-paper a{color:#655020}.invoice-paper td,.invoice-paper th{border-color:#ddd}.invoice-paper th{color:#666}.invoice-totals{text-align:right}.invoice-item{display:grid;grid-template-columns:minmax(0,1fr) 80px 130px;gap:14px}.invoice-items{display:grid;gap:12px}
+@media(max-width:1050px){.admin-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{padding:16px;border-right:none;border-bottom:1px solid #3a3429}.admin-sidebar nav{display:flex;overflow-x:auto}.admin-sidebar nav a{white-space:nowrap}.sidebar-bottom{display:flex;align-items:center;gap:15px}.admin-main{padding:24px 16px}.edit-grid{grid-template-columns:1fr}.admin-tiles{grid-template-columns:1fr}.invoice-paper{padding:20px}.invoice-item{grid-template-columns:1fr 65px 90px;gap:8px}}
+@media print{body{background:white;color:black}.invoice-page{max-width:none;padding:0}.invoice-page>.btn,.invoice-admin,.invoice-paper form{display:none!important}.invoice-paper{margin:0;padding:0;border-radius:0}a{color:black!important}}
+
 `;
 var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});\ndocument.querySelectorAll('.about-gallery').forEach(function(gallery){\n var images=gallery.querySelectorAll('.about-track img'),index=0;\n var motion=window.matchMedia('(prefers-reduced-motion: reduce)');\n setInterval(function(){\n  if(motion.matches||document.hidden||gallery.matches(':hover'))return;\n  index=(index+1)%images.length;\n  images.forEach(function(img,i){img.setAttribute('aria-hidden',String(i!==index));img.inert=i!==index;});\n },5500);\n});";
 
@@ -4816,8 +4838,8 @@ var STATS = [
 ];
 // Add future event photos to this list in display order.
 var HERO_SLIDES = [{ src: "/media/dj-chan-hero.jpg", alt: "DJ Chan gold and white logo on black" }];
-function HeroGallery() {
-  const slides = HERO_SLIDES.map((slide, i) => jsxDEV("div", {
+function HeroGallery(p) {
+  const slides = p.slides.map((slide, i) => jsxDEV("div", {
     class: "hero-slide", hidden: i > 0, children: jsxDEV("img", {
       src: slide.src, alt: slide.alt, width: 1000, height: 1000,
       loading: i === 0 ? "eager" : "lazy", decoding: "async", fetchpriority: i === 0 ? "high" : "auto"
@@ -4832,15 +4854,11 @@ function HeroGallery() {
     ] }) : null
   ] });
 }
-function AboutGallery() {
-  return jsxDEV("section", { class: "about-gallery", "aria-label": "DJ Chan portraits", children: [
-    jsxDEV("div", { class: "about-track", children: [
-      jsxDEV("img", { src: "/media/about-standing.jpg", alt: "DJ Chan holding a DJ controller over his shoulder", width: 776, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "false" }),
-      jsxDEV("img", { src: "/media/about-seated.jpg", alt: "DJ Chan seated with his DJ controller", width: 783, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "true", inert: true })
-    ] })
-  ] });
+function AboutGallery(p) {
+ return jsxDEV("section", {class:"about-gallery", "aria-label":"DJ Chan portraits", children:jsxDEV("div",{class:"about-track",children:p.slides.map((slide,i)=>jsxDEV("img",{src:slide.src,alt:slide.alt,width:783,height:1100,loading:"lazy",decoding:"async","aria-hidden":String(i!==0),inert:i!==0}))})});
 }
 var Landing = /* @__PURE__ */ __name((p) => {
+  const SERVICES = p.config.packages;
   const base = p.siteUrl.replace(/\/$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
@@ -4880,6 +4898,7 @@ var Landing = /* @__PURE__ */ __name((p) => {
               /* @__PURE__ */ jsxDEV("a", { href: "#services", children: "Packages" }),
               /* @__PURE__ */ jsxDEV("a", { href: "#about", children: "About" }),
               /* @__PURE__ */ jsxDEV("a", { href: "#reviews", children: "Reviews" }),
+              jsxDEV("a", { href: "/events", children: "Upcoming events" }),
               /* @__PURE__ */ jsxDEV("a", { href: "#contact", children: "Contact" }),
               /* @__PURE__ */ jsxDEV("a", { class: "btn btn-gold btn-sm", href: "/book", children: "Book now" })
             ] })
@@ -4889,24 +4908,25 @@ var Landing = /* @__PURE__ */ __name((p) => {
             jsxDEV(CityBackground, {}),
             jsxDEV("section", { class: "d-wrap d-hero", children: [
               /* @__PURE__ */ jsxDEV("div", { children: [
-                /* @__PURE__ */ jsxDEV("p", { class: "eyebrow", children: "NEW YORK CITY · DJ & MC" }),
+                /* @__PURE__ */ jsxDEV("p", { class: "eyebrow", children: p.config.content.eyebrow }),
                 /* @__PURE__ */ jsxDEV("h1", { children: [
-                  "The right music for ",
-                  /* @__PURE__ */ jsxDEV("span", { class: "gold-text", children: "your occasion." })
+                  p.config.content.headline + " ",
+                  /* @__PURE__ */ jsxDEV("span", { class: "gold-text", children: p.config.content.highlight })
                 ] }),
-                /* @__PURE__ */ jsxDEV("p", { class: "lede", children: "From wedding receptions and corporate galas to private parties and late-night sets, DJ Chan brings thoughtful planning, professional sound, and music that fits the room." }),
+                /* @__PURE__ */ jsxDEV("p", { class: "lede", children: p.config.content.intro }),
                 /* @__PURE__ */ jsxDEV("div", { class: "cta-row", children: [
                   /* @__PURE__ */ jsxDEV("a", { class: "btn btn-gold", href: "/book", children: "Check availability" }),
-                  /* @__PURE__ */ jsxDEV("a", { class: "btn", href: "#services", children: "View packages" })
+                  /* @__PURE__ */ jsxDEV("a", { class: "btn", href: "#services", children: "View packages" }),
+                  jsxDEV("a", { class: "btn", href: "/events", children: "Upcoming events" })
                 ] })
               ] }),
-              jsxDEV(HeroGallery, {})
+              jsxDEV(HeroGallery, { slides: p.config.heroSlides })
             ] })
             ] }),
             /* @__PURE__ */ jsxDEV("section", { id: "services", class: "d-section", children: /* @__PURE__ */ jsxDEV("div", { class: "d-wrap", children: [
               /* @__PURE__ */ jsxDEV("h2", { children: "Packages" }),
               /* @__PURE__ */ jsxDEV("p", { class: "sect-sub", children: "Choose the experience that fits your event. A deposit reserves your date; the balance is due before the event." }),
-              /* @__PURE__ */ jsxDEV("div", { class: "cards-4", children: ["wedding", "party", "corporate", "club"].map(getService).map((s) => jsxDEV("article", { class: "card", children: [
+              /* @__PURE__ */ jsxDEV("div", { class: "cards-4", children: SERVICES.map((s) => jsxDEV("article", { class: "card", children: [
                 jsxDEV("p", { class: "package-occasion", children: s.occasion }),
                 /* @__PURE__ */ jsxDEV("h3", { children: s.name }),
                 /* @__PURE__ */ jsxDEV("p", { class: "package-promise", children: s.experienceTitle }),
@@ -4927,12 +4947,12 @@ var Landing = /* @__PURE__ */ __name((p) => {
               ] })) })
             ] }) }),
             /* @__PURE__ */ jsxDEV("section", { id: "about", class: "d-section", children: /* @__PURE__ */ jsxDEV("div", { class: "d-wrap about", children: [
-              jsxDEV(AboutGallery, {}),
+              jsxDEV(AboutGallery, { slides: p.config.aboutSlides }),
               /* @__PURE__ */ jsxDEV("div", { children: [
-                /* @__PURE__ */ jsxDEV("h2", { children: "Experience behind the decks" }),
-                /* @__PURE__ */ jsxDEV("p", { children: "With five years behind the decks and more than 100 events played, DJ Chan knows when to set the tone, when to get people dancing, and when to let a moment speak for itself." }),
-                /* @__PURE__ */ jsxDEV("p", { class: "muted", children: "Every booking includes a planning consultation so your timeline, must-play songs and do-not-play list are dialed in before you arrive." }),
-              /* @__PURE__ */ jsxDEV("div", { class: "stats-row about-stats", children: STATS.map((s) => /* @__PURE__ */ jsxDEV("div", { class: "stat-big", children: [
+                /* @__PURE__ */ jsxDEV("h2", { children: p.config.content.aboutTitle }),
+                /* @__PURE__ */ jsxDEV("p", { children: p.config.content.aboutBody }),
+                /* @__PURE__ */ jsxDEV("p", { class: "muted", children: p.config.content.aboutDetail }),
+              /* @__PURE__ */ jsxDEV("div", { class: "stats-row about-stats", children: p.config.stats.map((s) => /* @__PURE__ */ jsxDEV("div", { class: "stat-big", children: [
                 /* @__PURE__ */ jsxDEV("div", { class: "n gold-text", children: s.n }),
                 /* @__PURE__ */ jsxDEV("div", { class: "l", children: s.l })
               ] })) })
@@ -4942,7 +4962,7 @@ var Landing = /* @__PURE__ */ __name((p) => {
             /* @__PURE__ */ jsxDEV("section", { id: "reviews", class: "d-section", children: /* @__PURE__ */ jsxDEV("div", { class: "d-wrap", children: [
               /* @__PURE__ */ jsxDEV("h2", { children: "Reviews" }),
               /* @__PURE__ */ jsxDEV("p", { class: "sect-sub", children: "Been on the dancefloor with DJ Chan? Connect on Instagram and share your experience." }),
-              /* @__PURE__ */ jsxDEV("div", { style: "text-align:center", children: /* @__PURE__ */ jsxDEV("a", { class: "btn btn-gold", href: "https://www.instagram.com/frandypeter64/", target: "_blank", rel: "noopener noreferrer", children: "Connect on Instagram" }) })
+              /* @__PURE__ */ jsxDEV("div", { style: "text-align:center", children: /* @__PURE__ */ jsxDEV("a", { class: "btn btn-gold", href: p.instagram, target: "_blank", rel: "noopener noreferrer", children: "Connect on Instagram" }) })
             ] }) }),
             /* @__PURE__ */ jsxDEV("section", { class: "d-wrap", children: /* @__PURE__ */ jsxDEV("div", { class: "cta-band", children: [
               /* @__PURE__ */ jsxDEV("h2", { children: "Let’s talk about your event." }),
@@ -4956,7 +4976,7 @@ var Landing = /* @__PURE__ */ __name((p) => {
               /* @__PURE__ */ jsxDEV("span", { children: "DJ\xA0CHAN" })
             ] }),
             /* @__PURE__ */ jsxDEV("nav", { class: "foot-links", "aria-label": "Social and contact", children: [
-              /* @__PURE__ */ jsxDEV("a", { href: "https://www.instagram.com/frandypeter64/", children: "Instagram" }),
+              /* @__PURE__ */ jsxDEV("a", { href: p.instagram, children: "Instagram" }),
               /* @__PURE__ */ jsxDEV("a", { href: p.tiktok, children: "TikTok" }),
               /* @__PURE__ */ jsxDEV("a", { href: `mailto:${p.contactEmail}`, children: p.contactEmail }),
     jsxDEV("a", { href: "/admin", children: "Admin" }),
@@ -4976,7 +4996,8 @@ var Landing = /* @__PURE__ */ __name((p) => {
 
 // src/pages/booking.tsx
 var BookingPage = /* @__PURE__ */ __name((p) => {
-  const selected = getService(p.selectedServiceId ?? "") ?? SERVICES[0];
+  const SERVICES = p.config.packages;
+  const selected = getService(p.selectedServiceId ?? "", SERVICES) ?? SERVICES[0];
   return /* @__PURE__ */ jsxDEV(
     Layout,
     {
@@ -5070,7 +5091,7 @@ var BookingPage = /* @__PURE__ */ __name((p) => {
                 Object.fromEntries(SERVICES.map((s) => [s.id, { p: s.priceCents, d: s.depositCents }]))
               )};
           var cur = ${JSON.stringify(p.currency)};
-          var fmt = new Intl.NumberFormat('en-US',{style:'currency',currency:cur.toUpperCase(),maximumFractionDigits:0});
+          var fmt = new Intl.NumberFormat('en-US',{style:'currency',currency:cur.toUpperCase(),maximumFractionDigits:2});
           var sel = document.getElementById('service_id');
           var dep = document.querySelector('[data-dep]');
           var full = document.querySelector('[data-full]');
@@ -5121,10 +5142,10 @@ var AdminLogin = /* @__PURE__ */ __name((p) => /* @__PURE__ */ jsxDEV(Layout, { 
     /* @__PURE__ */ jsxDEV("button", { class: "btn btn-gold btn-block", type: "submit", children: "Sign in" })
   ] }) })
 ] }) }), "AdminLogin");
-var AdminDashboard = /* @__PURE__ */ __name((p) => {
+var LegacyAdmin = /* @__PURE__ */ __name((p) => {
   const paid = p.bookings.filter((b) => b.payment_status === "paid");
   const collected = paid.reduce((sum, b) => sum + b.amount_cents, 0);
-  return /* @__PURE__ */ jsxDEV(Layout, { title: "Dashboard | DJ Chan", description: "DJ Chan admin dashboard", siteUrl: p.siteUrl, children: /* @__PURE__ */ jsxDEV("main", { class: "wrap", style: "max-width:900px", children: [
+  return /* @__PURE__ */ jsxDEV("div", { class: "legacy-admin", children: /* @__PURE__ */ jsxDEV("main", { class: "wrap", style: "max-width:900px", children: [
     /* @__PURE__ */ jsxDEV("div", { class: "tabler", style: "padding:18px 0", children: [
       /* @__PURE__ */ jsxDEV("div", { class: "brand", style: "display:flex;align-items:center;gap:10px", children: [
         /* @__PURE__ */ jsxDEV("img", { src: "/logo.svg", alt: "", width: "42", height: "42", style: "border-radius:9px" }),
@@ -5149,7 +5170,7 @@ var AdminDashboard = /* @__PURE__ */ __name((p) => {
         /* @__PURE__ */ jsxDEV("div", { class: "l", children: "Collected" })
       ] })
     ] }),
-    /* @__PURE__ */ jsxDEV("div", { class: "panel", children: [
+    /* @__PURE__ */ jsxDEV("div", { class: "panel admin-bookings", children: [
       /* @__PURE__ */ jsxDEV("h2", { class: "section-title", style: "text-align:left;margin-bottom:14px", children: "Booking requests" }),
       p.bookings.length === 0 ? /* @__PURE__ */ jsxDEV("p", { class: "muted", children: "No bookings yet." }) : /* @__PURE__ */ jsxDEV("div", { style: "overflow-x:auto", children: /* @__PURE__ */ jsxDEV("table", { children: [
         /* @__PURE__ */ jsxDEV("thead", { children: /* @__PURE__ */ jsxDEV("tr", { children: [
@@ -5175,7 +5196,7 @@ var AdminDashboard = /* @__PURE__ */ __name((p) => {
           /* @__PURE__ */ jsxDEV("td", { children: [
             b.event_date || "\u2014",
             /* @__PURE__ */ jsxDEV("br", {}),
-            /* @__PURE__ */ jsxDEV("span", { class: "muted", style: "font-size:12px", children: b.venue || "" })
+            /* @__PURE__ */ jsxDEV("span", { class: "muted", style: "font-size:12px", children: [b.venue || "", b.message ? " — " + b.message : ""] })
           ] }),
           /* @__PURE__ */ jsxDEV("td", { children: [
             money(b.amount_cents, p.currency),
@@ -5199,7 +5220,7 @@ var AdminDashboard = /* @__PURE__ */ __name((p) => {
         ] })) })
       ] }) })
     ] }),
-    /* @__PURE__ */ jsxDEV("div", { class: "panel", children: [
+    /* @__PURE__ */ jsxDEV("div", { class: "panel admin-events", children: [
       /* @__PURE__ */ jsxDEV("h2", { class: "section-title", style: "text-align:left;margin-bottom:14px", children: "Events / calendar" }),
       /* @__PURE__ */ jsxDEV("form", { method: "post", action: "/admin/events", style: "margin-bottom:20px", children: [
         /* @__PURE__ */ jsxDEV("div", { class: "row two", children: [
@@ -5259,8 +5280,163 @@ var AdminDashboard = /* @__PURE__ */ __name((p) => {
   ] }) });
 }, "AdminDashboard");
 
+const adminEl=(tag,props={},...children)=>jsxDEV(tag,{...props,children:children.flat()});
+const adminLink=(label,href,cls='btn btn-sm')=>adminEl('a',{href,class:cls},label);
+function adminField(label,name,value='',type='text',extra={}){return adminEl('label',{class:'edit-field'},label,type==='textarea'?adminEl('textarea',{name,rows:4,...extra},value):adminEl('input',{name,type,value,...extra}));}
+const adminSubmit=(text='Save changes')=>adminEl('button',{class:'btn btn-gold',type:'submit'},text);
+function adminForm(section,children){return adminEl('form',{method:'post',action:'/admin/save/'+section,class:'editor-form'},children,adminSubmit());}
+function AdminMessage(p){return adminEl(Layout,{title:p.title,siteUrl:p.siteUrl},adminEl('main',{class:'wrap panel'},adminEl('h1',{},p.title),adminEl('p',{},p.message),adminLink('Back',p.href)));}
+const ADMIN_TABS=[['dashboard','Dashboard','Your business at a glance'],['bookings','Bookings','Requests, clients and payment status'],['events','Calendar','Schedule and event details'],['invoices','Invoices','Itemized invoices and payment tracking'],['eventpages','Event pages','Upcoming events and ticket links'],['packages','Packages','Services, pricing and deposits'],['media','Media','Homepage and About galleries'],['homepage','Homepage','Headline and introduction'],['about','About','Your story and experience'],['settings','Settings','Contact email and social links']];
+function invoiceStatus(i){return i.status==='void'?'Void':i.paid_cents>=i.total_cents?'Paid':i.paid_cents>0?'Part paid':i.status==='draft'?'Draft':i.due_date<new Date().toISOString().slice(0,10)?'Overdue':'Sent';}
+function InvoiceForm(inv){const items=inv?JSON.parse(inv.items):[];return adminEl('form',{method:'post',action:'/admin/invoices',class:'editor-form'},inv?adminEl('input',{type:'hidden',name:'invoice_id',value:inv.id}):null,adminEl('div',{class:'edit-grid'},adminField('Client name','client_name',inv?.client_name||'','text',{required:true}),adminField('Client email','client_email',inv?.client_email||'','email',{required:true}),adminField('Due date','due_date',inv?.due_date||'','date',{required:true}),adminField('Event date','event_date',inv?.event_date||'','date'),adminField('Venue','venue',inv?.venue||'')),adminEl('h3',{},'Line items'),adminEl('p',{class:'muted'},'Add a description, quantity, and unit price. All prices are in USD.'),adminEl('div',{class:'invoice-items'},Array.from({length:6},(_,i)=>adminEl('div',{class:'invoice-item'},adminField('Description','description_'+i,items[i]?.description||''),adminField('Qty','quantity_'+i,items[i]?.quantity||1,'number',{min:.01,step:.01}),adminField('Unit price ($)','rate_'+i,items[i]?items[i].rate/100:'','number',{min:0,step:.01})))),adminField('Notes and payment instructions','notes',inv?.notes||'','textarea'),adminSubmit(inv?'Update draft':'Create draft invoice'));}
+function InvoiceTable(p){return p.invoices.length?adminEl('div',{class:'table-scroll'},adminEl('table',{},adminEl('thead',{},adminEl('tr',{},['Invoice','Client','Due','Total','Paid','Status'].map(x=>adminEl('th',{},x)))),adminEl('tbody',{},p.invoices.map(i=>adminEl('tr',{},adminEl('td',{},adminLink(i.number,'/admin/invoices/'+i.id,'text-adminLink')),adminEl('td',{},i.client_name),adminEl('td',{},i.due_date),adminEl('td',{},money(i.total_cents,i.currency)),adminEl('td',{},money(i.paid_cents,i.currency)),adminEl('td',{},invoiceStatus(i))))))):adminEl('p',{class:'muted'},'No invoices yet. Create your first draft below.');}
+function packageFields(pkg,prefix=''){return [adminField('Package name',prefix+'name',pkg.name||'','text',{required:true}),adminField('Occasion',prefix+'occasion',pkg.occasion||'','text',{required:true}),adminField('Short description',prefix+'tagline',pkg.tagline||'','text',{required:true}),adminField('Experience headline',prefix+'experienceTitle',pkg.experienceTitle||'','text',{required:true}),adminField('Experience description',prefix+'experience',pkg.experience||'','textarea',{required:true}),adminEl('div',{class:'edit-grid'},adminField('Starting price ($)',prefix+'price',pkg.priceCents?pkg.priceCents/100:'','number',{required:true,min:.01,step:.01}),adminField('Deposit ($)',prefix+'deposit',pkg.depositCents?pkg.depositCents/100:'','number',{required:true,min:.01,step:.01})),adminField('Included services — one per line',prefix+'features',(pkg.features||[]).join('\n'),'textarea',{required:true})];}
+function AdminDashboard(p){const tab=ADMIN_TABS.some(t=>t[0]===p.tab)?p.tab:'dashboard',title=ADMIN_TABS.find(t=>t[0]===tab),paid=p.invoices.reduce((a,i)=>a+i.paid_cents,0),balance=p.invoices.filter(i=>i.status==='sent').reduce((a,i)=>a+Math.max(0,i.total_cents-i.paid_cents),0);let body;
+ if(tab==='dashboard')body=[adminEl('div',{class:'admin-metrics'},[['Bookings',p.bookings.length],['Upcoming events',p.events.filter(e=>e.event_date>=new Date().toISOString().slice(0,10)).length],['Invoice payments',money(paid,p.currency)],['Invoice balance',money(balance,p.currency)]].map(([l,n])=>adminEl('div',{class:'metric'},adminEl('strong',{},n),adminEl('span',{},l)))),adminEl('div',{class:'admin-tiles'},ADMIN_TABS.slice(1).map(([key,label,desc])=>adminEl('a',{href:'/admin?tab='+key,class:'admin-tile'},adminEl('span',{class:'tile-arrow'},'↗'),adminEl('strong',{},label),adminEl('p',{},desc)))),adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Recent invoices'),InvoiceTable(p)),adminEl('p',{class:'muted'},'Booking payments and invoice payments are tracked separately. Invoice figures reflect recorded payments; they are not a bank balance.')];
+ if(tab==='bookings'||tab==='events')body=adminEl('div',{class:'legacy-view '+tab},adminEl(LegacyAdmin,p));
+ if(tab==='invoices')body=[adminEl('section',{class:'admin-panel'},adminEl('h2',{},'All invoices'),InvoiceTable(p)),adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Create invoice'),adminEl('p',{class:'muted'},p.stripe?'Stripe checkout is available for sent invoices.':'Stripe checkout is not configured. You can share invoices and record offline payments.'),InvoiceForm())];
+ if(tab==='packages')body=[adminForm('packages',p.config.packages.map(pkg=>adminEl('fieldset',{class:'admin-panel'},adminEl('legend',{},pkg.name),packageFields(pkg,pkg.id+'_')))),adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Add a package'),adminForm('package-new',packageFields({})))];
+ if(tab==='homepage')body=adminForm(tab,[adminField('Eyebrow','eyebrow',p.config.content.eyebrow),adminField('Headline','headline',p.config.content.headline),adminField('Gold headline text','highlight',p.config.content.highlight),adminField('Introduction','intro',p.config.content.intro,'textarea')]);
+ if(tab==='about')body=adminForm(tab,[adminField('Heading','aboutTitle',p.config.content.aboutTitle),adminField('Your story','aboutBody',p.config.content.aboutBody,'textarea'),adminField('Planning details','aboutDetail',p.config.content.aboutDetail,'textarea'),adminEl('div',{class:'edit-grid'},p.config.stats.map((stat,i)=>adminField(stat.l,'stat_'+i,stat.n)))]);
+ if(tab==='settings')body=adminForm(tab,[adminField('Contact email','CONTACT_EMAIL',p.config.settings.CONTACT_EMAIL,'email'),adminField('Instagram URL','INSTAGRAM_URL',p.config.settings.INSTAGRAM_URL),adminField('TikTok URL','TIKTOK_URL',p.config.settings.TIKTOK_URL),adminEl('p',{class:'muted'},'These update the public contact links. Email notifications are not connected yet. Password and payment credentials stay in Cloudflare secrets.')]);
+ if(tab==='media')body=adminForm(tab,[adminEl('p',{class:'muted'},'Use an HTTPS image URL or an existing /media/ path. Images appear in this order. Leave unused rows blank.'),...['heroSlides','aboutSlides'].map(group=>adminEl('section',{class:'admin-panel'},adminEl('h2',{},group==='heroSlides'?'Homepage gallery':'About portraits'),Array.from({length:6},(_,i)=>adminEl('div',{class:'edit-grid media-row'},adminField('Image '+(i+1)+' URL',group+'_'+i+'_src',p.config[group][i]?.src||''),adminField('Image description',group+'_'+i+'_alt',p.config[group][i]?.alt||'')))))]);
+ if(tab==='eventpages')body=adminEl(EventPageEditor,{pages:p.eventPages||[]});
+ return adminEl(Layout,{title:title[1]+' | DJ Chan Admin',siteUrl:p.siteUrl},adminEl('div',{class:'admin-shell'},adminEl('aside',{class:'admin-sidebar'},adminEl('a',{href:'/admin',class:'admin-brand'},adminEl('img',{src:'/logo.svg',width:48,height:48,alt:'DJ Chan'}),adminEl('span',{},'DJ CHAN',adminEl('small',{},'STUDIO ADMIN'))),adminEl('nav',{'aria-label':'Admin navigation'},ADMIN_TABS.map(([key,label])=>adminEl('a',{href:'/admin?tab='+key,'aria-current':key===tab?'page':undefined,class:key===tab?'active':''},label))),adminEl('div',{class:'sidebar-bottom'},adminEl('a',{href:'/',target:'_blank',rel:'noopener'},'View live site ↗'),adminEl('form',{method:'post',action:'/admin/logout'},adminSubmit('Sign out')))),adminEl('main',{class:'admin-main'},adminEl('header',{class:'admin-heading'},adminEl('p',{class:'admin-kicker'},'DJ CHAN · STUDIO ADMIN'),adminEl('h1',{},tab==='dashboard'?'Welcome back':title[1]),adminEl('p',{class:'muted'},title[2])),p.saved?adminEl('div',{class:'notice ok',role:'status'},'Changes saved to your live site.'):null,body)));
+}
+function InvoiceView(p) {
+ const i=p.invoice,remaining=Math.max(0,i.total_cents-i.paid_cents),url=p.siteUrl.replace(/\/$/,'')+'/invoice/'+i.token;
+ const rows=JSON.parse(i.items).map(item=>adminEl('tr',{},adminEl('td',{},item.description),adminEl('td',{},item.quantity),adminEl('td',{},money(item.rate,i.currency)),adminEl('td',{},money(Math.round(item.quantity*item.rate),i.currency))));
+ const table=adminEl('div',{class:'table-scroll'},adminEl('table',{},adminEl('thead',{},adminEl('tr',{},['Description','Qty','Rate','Amount'].map(x=>adminEl('th',{},x)))),adminEl('tbody',{},rows)));
+ const paper=adminEl('section',{class:'invoice-paper'},
+  adminEl('div',{class:'tabler'},adminEl('h1',{},'DJ CHAN'),adminEl('div',{},adminEl('h2',{},'Invoice '+i.number),adminEl('p',{},invoiceStatus(i)))),
+  adminEl('div',{class:'edit-grid'},adminEl('div',{},adminEl('h3',{},'Bill to'),adminEl('p',{},i.client_name,adminEl('br'),i.client_email)),adminEl('div',{},adminEl('p',{},'Due: '+i.due_date),i.event_date?adminEl('p',{},'Event: '+i.event_date):null,i.venue?adminEl('p',{},i.venue):null)),
+  table,adminEl('div',{class:'invoice-totals'},adminEl('p',{},'Total: '+money(i.total_cents,i.currency)),adminEl('p',{},'Payments: '+money(i.paid_cents,i.currency)),adminEl('h2',{},'Balance due: '+money(remaining,i.currency))),
+  i.notes?adminEl('p',{style:'white-space:pre-wrap'},i.notes):null,
+  adminEl('p',{},'Questions? ',adminEl('a',{href:'mailto:'+p.email},p.email)),
+  !p.admin&&i.status!=='void'&&remaining>0?(p.stripe?adminEl('form',{method:'post',action:'/invoice/'+i.token+'/pay'},adminSubmit('Pay invoice')):adminEl('p',{},'Contact DJ Chan to arrange payment.')):null);
+ const controls=[];
+ if(p.admin) {
+  controls.push(i.status==='draft'?adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Edit draft'),InvoiceForm(i),adminEl('form',{method:'post',action:'/admin/invoices/'+i.id+'/sent'},adminSubmit('Mark sent & enable share link'))):adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Share invoice'),adminField('Public invoice link','share_link',url,'url',{readonly:true}),adminLink('Open printable invoice',url),adminEl('p',{class:'muted'},'Use your browser’s Print → Save as PDF. Share the link yourself; no email has been sent.')));
+  if(i.status==='sent'&&remaining>0) controls.push(adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Record a payment'),adminEl('form',{method:'post',action:'/admin/invoices/'+i.id+'/payment'},adminEl('input',{type:'hidden',name:'payment_id',value:'manual_'+crypto.randomUUID()}),adminField('Amount received ($)','amount','','number',{required:true,min:.01,max:remaining/100,step:.01}),adminField('Reference / payment method','note'),adminSubmit('Record payment'))));
+  if((p.payments||[]).length)controls.push(adminEl('section',{class:'admin-panel'},adminEl('h2',{},'Payment history'),p.payments.map(pay=>adminEl('p',{},pay.created_at+' · '+money(pay.amount_cents,i.currency)+' · '+pay.note))));
+  if(i.status!=='void'&&!i.paid_cents&&!i.stripe_session_id)controls.push(adminEl('form',{method:'post',action:'/admin/invoices/'+i.id+'/void'},adminSubmit('Void invoice')));
+ }
+ return adminEl(Layout,{title:'Invoice '+i.number+' | DJ Chan',siteUrl:p.siteUrl},adminEl('main',{class:'invoice-page'},p.admin?adminLink('← Invoices','/admin?tab=invoices'):null,paper,p.admin?adminEl('div',{class:'invoice-admin'},controls):null));
+}
+function EventPageEditor(p){return adminEl('div',{},[adminEl('p',{class:'muted'},'Published events appear on /events. Use a complete HTTPS ticket adminLink. Draft pages stay private.'),...p.pages.map(page=>eventPageForm(page)),adminEl('h2',{},'Create an event page'),eventPageForm({})]);}
+function eventPageForm(p){return adminEl('form',{class:'admin-panel editor-form',method:'post',action:'/admin/event-pages'},adminEl('input',{type:'hidden',name:'id',value:p.id||''}),p.id?adminEl('h2',{},p.title):null,adminEl('div',{class:'edit-grid'},adminField('Event title','title',p.title||'','text',{required:true}),adminField('URL name (letters, numbers and hyphens)','slug',p.slug||'','text',{required:true,pattern:'[a-z0-9-]+'}),adminField('Date','event_date',p.event_date||'','date',{required:true}),adminField('Venue','venue',p.venue||'','text',{required:true})),adminField('Description','description',p.description||'','textarea',{required:true}),adminField('Flyer image URL (optional)','image_url',p.image_url||''),adminField('Ticket purchase URL','ticket_url',p.ticket_url||'','url',{required:true}),adminEl('label',{},adminEl('input',{type:'checkbox',name:'published',value:'1',checked:!!p.published,style:'width:auto'}),' Publish this event'),p.published?adminLink('View event','/events/'+p.slug):null,adminSubmit(p.id?'Update event page':'Create event page'));}
+function PublicEvents(p){return adminEl(Layout,{title:(p.event?p.event.title:'Upcoming events')+' | DJ Chan',siteUrl:p.siteUrl},adminEl(Header,{}),adminEl('main',{class:'d-wrap',style:'padding-top:50px;padding-bottom:60px'},adminLink('← Home','/'),adminEl('h1',{class:'page-title'},p.event?p.event.title:'Upcoming events'),p.event?adminEl('article',{class:'panel'},p.event.image_url?adminEl('img',{src:p.event.image_url,alt:p.event.title,style:'width:100%;max-width:480px;border-radius:12px;margin-bottom:20px'}):null,adminEl('p',{},p.event.event_date+' · '+p.event.venue),adminEl('p',{style:'white-space:pre-wrap'},p.event.description),adminEl('a',{href:p.event.ticket_url,target:'_blank',rel:'noopener noreferrer',class:'btn btn-gold'},'Purchase tickets ↗')):p.events.length?adminEl('div',{class:'cards'},p.events.map(e=>adminEl('article',{class:'card'},adminEl('h2',{},e.title),adminEl('p',{},e.event_date+' · '+e.venue),adminLink('Event details','/events/'+e.slug)))):adminEl('p',{},'No upcoming public events yet. Follow DJ Chan on Instagram for announcements.')),adminEl(Footer,{contactEmail:p.email,instagram:p.instagram,tiktok:'#'}));}
+
 // src/index.tsx
 var app = new Hono2();
+function defaultConfig() {
+ return { settings:{CONTACT_EMAIL:'bookings@djchannyc.com',INSTAGRAM_URL:'https://www.instagram.com/frandypeter64/',TIKTOK_URL:'#',CURRENCY:'usd'}, packages:['wedding','party','corporate','club'].map(id=>structuredClone(getService(id))), heroSlides:structuredClone(HERO_SLIDES), aboutSlides:[{src:'/media/about-standing.jpg',alt:'DJ Chan holding a DJ controller over his shoulder'},{src:'/media/about-seated.jpg',alt:'DJ Chan seated with his DJ controller'}], stats:structuredClone(STATS),content:{eyebrow:'NEW YORK CITY · DJ & MC',headline:'The right music for ',highlight:'your occasion.',intro:'From wedding receptions and corporate galas to private parties and late-night sets, DJ Chan brings thoughtful planning, professional sound, and music that fits the room.',aboutTitle:'Experience behind the decks',aboutBody:'With five years behind the decks and more than 100 events played, DJ Chan knows when to set the tone, when to get people dancing, and when to let a moment speak for itself.',aboutDetail:'Every booking includes a planning consultation so your timeline, must-play songs and do-not-play list are dialed in before you arrive.'}};
+}
+async function readSiteConfig(db) {
+ const defaults=defaultConfig();
+ try { const row=await db.prepare('SELECT value FROM site_config WHERE key=?').bind('site').first();return row?{...defaults,...JSON.parse(row.value)}:defaults; }
+ catch(e){if(String(e).includes('no such table'))return defaults;throw e;}
+}
+app.use('*',async(c,next)=>{if(c.req.path.startsWith('/admin')&&c.req.method==='POST'&&!validOrigin(c))return c.text('Invalid request origin',403);c.set('siteConfig',await readSiteConfig(c.env.DB));if(c.req.path.startsWith('/admin'))c.header('Cache-Control','no-store');await next();});
+function validOrigin(c){const origin=c.req.header('Origin');return !!origin && origin===new URL(c.req.url).origin;}
+function textField(form,key,max=2000){return String(form.get(key)||'').trim().slice(0,max);}
+function safeUrl(value){if(value==='#')return value;if(/^\/(?!\/)/.test(value)&&!value.includes('\\'))return value;try{const u=new URL(value);return u.protocol==='https:'?u.href:null;}catch{return null;}}
+app.post('/admin/save/:section',async c=>{
+ if(!await isAdmin(c))return c.redirect('/admin',303);
+ if(!validOrigin(c))return c.text('Invalid request origin',403);
+ const form=await c.req.formData(),config=structuredClone(c.get('siteConfig')),section=c.req.param('section');
+ const err=message=>c.html(jsxDEV(AdminMessage,{siteUrl:c.env.SITE_URL,title:'Changes not saved',message,href:'/admin?tab='+section}),400);
+ if(section==='settings'){
+  const email=textField(form,'CONTACT_EMAIL',254);if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err('Enter a valid email address.');
+  config.settings.CONTACT_EMAIL=email;
+  for(const key of ['INSTAGRAM_URL','TIKTOK_URL']){const url=safeUrl(textField(form,key));if(!url)return err('Use a full HTTPS social link, or #.');config.settings[key]=url;}
+ }else if(section==='homepage'||section==='about'){
+  const keys=section==='homepage'?['eyebrow','headline','highlight','intro']:['aboutTitle','aboutBody','aboutDetail'];
+  for(const key of keys){const value=textField(form,key);if(!value)return err('Please complete all content fields.');config.content[key]=value;}
+  if(section==='about')config.stats=config.stats.map((item,i)=>({n:textField(form,'stat_'+i,30),l:item.l}));
+ }else if(section==='packages'){
+  for(const pkg of config.packages){
+   for(const key of ['name','tagline','occasion','experienceTitle','experience']){const value=textField(form,pkg.id+'_'+key);if(!value)return err('Complete every package field.');pkg[key]=value;}
+   const price=Number(form.get(pkg.id+'_price')),deposit=Number(form.get(pkg.id+'_deposit'));
+   if(!Number.isFinite(price)||!Number.isFinite(deposit)||price<=0||deposit<=0||deposit>price||price>100000)return err('Use positive prices and a deposit no greater than the package price.');
+   pkg.priceCents=Math.round(price*100);pkg.depositCents=Math.round(deposit*100);
+   pkg.features=textField(form,pkg.id+'_features').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);if(!pkg.features.length)return err('Add at least one included service.');
+  }
+ }else if(section==='package-new'){
+  const pkg={id:'pkg_'+crypto.randomUUID().replaceAll('-','').slice(0,16)};
+  for(const key of ['name','tagline','occasion','experienceTitle','experience']){pkg[key]=textField(form,key);if(!pkg[key])return err('Please complete every package field.');}
+  const price=Number(form.get('price')),deposit=Number(form.get('deposit'));
+  if(!Number.isFinite(price)||!Number.isFinite(deposit)||price<=0||deposit<=0||deposit>price||price>100000)return err('Use a positive price and a deposit no greater than the price.');
+  pkg.priceCents=Math.round(price*100);pkg.depositCents=Math.round(deposit*100);pkg.features=textField(form,'features').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);if(!pkg.features.length)return err('Add at least one included service.');config.packages.push(pkg);
+ }else if(section==='media'){
+  for(const group of ['heroSlides','aboutSlides']){config[group]=[];for(let i=0;i<6;i++){const value=textField(form,group+'_'+i+'_src',1500);if(!value)continue;const url=safeUrl(value);if(!url)return err('Use an HTTPS image link or a site image path.');config[group].push({src:url,alt:textField(form,group+'_'+i+'_alt',250)||'DJ Chan'});}if(!config[group].length)return err('Keep at least one image in each gallery.');}
+ }else return c.notFound();
+ await c.env.DB.prepare('CREATE TABLE IF NOT EXISTS site_config (key TEXT PRIMARY KEY,value TEXT NOT NULL)').run();
+ await c.env.DB.prepare('INSERT INTO site_config (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind('site',JSON.stringify(config)).run();
+ return c.redirect('/admin?tab='+(section==='package-new'?'packages':section)+'&saved=1',303);
+});
+async function ensureInvoiceTables(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY,token TEXT NOT NULL UNIQUE,number TEXT NOT NULL,client_name TEXT NOT NULL,client_email TEXT NOT NULL,event_date TEXT,venue TEXT,due_date TEXT NOT NULL,items TEXT NOT NULL,total_cents INTEGER NOT NULL,currency TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'draft',notes TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,stripe_session_id TEXT)").run();
+ await db.prepare('CREATE TABLE IF NOT EXISTS invoice_payments (id TEXT PRIMARY KEY,invoice_id TEXT NOT NULL,amount_cents INTEGER NOT NULL,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
+}
+async function invoiceList(db){await ensureInvoiceTables(db);return (await db.prepare('SELECT i.*, COALESCE((SELECT SUM(amount_cents) FROM invoice_payments p WHERE p.invoice_id=i.id),0) AS paid_cents FROM invoices i ORDER BY created_at DESC').all()).results;}
+async function getInvoice(db,id){return db.prepare('SELECT i.*, COALESCE((SELECT SUM(amount_cents) FROM invoice_payments p WHERE p.invoice_id=i.id),0) AS paid_cents FROM invoices i WHERE i.id=? OR i.token=?').bind(id,id).first();}
+app.post('/admin/invoices',async c=>{
+ if(!await isAdmin(c))return c.redirect('/admin',303);if(!validOrigin(c))return c.text('Invalid request origin',403);
+ const form=await c.req.formData(),items=[];
+ for(let i=0;i<6;i++){const description=textField(form,'description_'+i,300);if(!description)continue;const quantity=Number(form.get('quantity_'+i)),rate=Number(form.get('rate_'+i));if(!Number.isFinite(quantity)||!Number.isFinite(rate)||quantity<=0||rate<0||quantity>10000||rate>100000)return c.text('Invalid quantity or rate',400);items.push({description,quantity,rate:Math.round(rate*100)});}
+ const total=items.reduce((sum,i)=>sum+Math.round(i.quantity*i.rate),0),name=textField(form,'client_name',200),email=textField(form,'client_email',254),due=textField(form,'due_date',10);
+ if(!name||!/^\S+@\S+\.\S+$/.test(email)||!/^\d{4}-\d{2}-\d{2}$/.test(due)||!items.length||total<=0||total>10000000)return c.text('Complete the client, due date and at least one valid line item.',400);
+ await ensureInvoiceTables(c.env.DB);
+ const existingId=textField(form,'invoice_id',80);
+ if(existingId){const old=await getInvoice(c.env.DB,existingId);if(!old||old.status!=='draft'||old.paid_cents>0||old.stripe_session_id)return c.text('Only unpaid drafts can be edited.',409);await c.env.DB.prepare('UPDATE invoices SET client_name=?,client_email=?,event_date=?,venue=?,due_date=?,items=?,total_cents=?,notes=? WHERE id=? AND status=\'draft\'').bind(name,email,textField(form,'event_date',10),textField(form,'venue',250),due,JSON.stringify(items),total,textField(form,'notes'),existingId).run();return c.redirect('/admin/invoices/'+existingId,303);}
+ const id='inv_'+crypto.randomUUID().replaceAll('-',''),token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''),number='DJ-'+new Date().getUTCFullYear()+'-'+id.slice(-8).toUpperCase();
+ await c.env.DB.prepare('INSERT INTO invoices (id,token,number,client_name,client_email,event_date,venue,due_date,items,total_cents,currency,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,token,number,name,email,textField(form,'event_date',10),textField(form,'venue',250),due,JSON.stringify(items),total,'usd',textField(form,'notes')).run();
+ return c.redirect('/admin/invoices/'+id,303);
+});
+app.get('/admin/invoices/:id',async c=>{
+ if(!await isAdmin(c))return c.redirect('/admin',303);await ensureInvoiceTables(c.env.DB);const invoice=await getInvoice(c.env.DB,c.req.param('id'));if(!invoice)return c.notFound();const payments=(await c.env.DB.prepare('SELECT * FROM invoice_payments WHERE invoice_id=? ORDER BY created_at DESC').bind(invoice.id).all()).results;
+ return c.html(jsxDEV(InvoiceView,{invoice,payments,admin:true,siteUrl:new URL(c.req.url).origin,email:c.get('siteConfig').settings.CONTACT_EMAIL,stripe:!!c.env.STRIPE_SECRET_KEY}));
+});
+app.post('/admin/invoices/:id/:action',async c=>{
+ if(!await isAdmin(c))return c.redirect('/admin',303);if(!validOrigin(c))return c.text('Invalid request origin',403);await ensureInvoiceTables(c.env.DB);
+ const inv=await getInvoice(c.env.DB,c.req.param('id'));if(!inv)return c.notFound();const action=c.req.param('action');
+ if(action==='sent'){await c.env.DB.prepare("UPDATE invoices SET status='sent' WHERE id=? AND status='draft'").bind(inv.id).run();}
+ else if(action==='void'){if(inv.paid_cents>0||inv.stripe_session_id)return c.text('An invoice with a payment or open Stripe session cannot be voided here.',409);await c.env.DB.prepare("UPDATE invoices SET status='void' WHERE id=?").bind(inv.id).run();}
+ else if(action==='payment'){
+  if(inv.stripe_session_id)return c.text('This invoice has an online payment session. Check its status in Stripe before recording an offline payment.',409);
+  const form=await c.req.formData(),amount=Math.round(Number(form.get('amount'))*100),paymentId=textField(form,'payment_id',80);
+  if(inv.status!=='sent'||!Number.isFinite(amount)||amount<=0||amount>inv.total_cents-inv.paid_cents||!/^manual_[a-f0-9-]{36}$/.test(paymentId))return c.text('Invalid payment amount or already settled invoice.',400);
+  await c.env.DB.prepare('INSERT OR IGNORE INTO invoice_payments (id,invoice_id,amount_cents,note) VALUES (?,?,?,?)').bind(paymentId,inv.id,amount,textField(form,'note',250)||'Manual payment').run();
+ }else return c.notFound();return c.redirect('/admin/invoices/'+inv.id,303);
+});
+app.get('/invoice/:token',async c=>{
+ c.header('Cache-Control','no-store');c.header('X-Robots-Tag','noindex, nofollow');c.header('Referrer-Policy','no-referrer');await ensureInvoiceTables(c.env.DB);const inv=await getInvoice(c.env.DB,c.req.param('token'));if(!inv||inv.token!==c.req.param('token')||inv.status==='draft')return c.notFound();
+ return c.html(jsxDEV(InvoiceView,{invoice:inv,admin:false,siteUrl:new URL(c.req.url).origin,email:c.get('siteConfig').settings.CONTACT_EMAIL,stripe:!!c.env.STRIPE_SECRET_KEY}));
+});
+app.post('/invoice/:token/pay',async c=>{
+ await ensureInvoiceTables(c.env.DB);const inv=await getInvoice(c.env.DB,c.req.param('token'));if(!inv||inv.token!==c.req.param('token')||inv.status!=='sent')return c.notFound();if(!c.env.STRIPE_SECRET_KEY)return c.text('Online payment is not configured. Contact DJ Chan to arrange payment.',503);
+ const amount=inv.total_cents-inv.paid_cents;if(amount<=0)return c.redirect('/invoice/'+inv.token,303);
+ try{
+ if(inv.stripe_session_id){const res=await fetch('https://api.stripe.com/v1/checkout/sessions/'+encodeURIComponent(inv.stripe_session_id),{headers:{Authorization:'Bearer '+c.env.STRIPE_SECRET_KEY}});if(!res.ok)return c.text('Could not check payment status. Please try again.',502);const old=await res.json();if(old.status==='open')return c.redirect(old.url,303);if(old.status==='complete')return c.text('Your payment is being confirmed. Please refresh this invoice shortly.');}
+ const base=new URL(c.req.url).origin;const session=await createCheckoutSession({secretKey:c.env.STRIPE_SECRET_KEY,currency:inv.currency,amountCents:amount,idempotencyKey:'invoice-'+inv.id+'-'+inv.paid_cents+'-'+(inv.stripe_session_id||'initial'),productName:'DJ Chan invoice '+inv.number,description:inv.event_date||'Event services',customerEmail:inv.client_email,bookingId:inv.id,successUrl:base+'/invoice/'+inv.token+'?payment=processing',cancelUrl:base+'/invoice/'+inv.token});await c.env.DB.prepare('UPDATE invoices SET stripe_session_id=? WHERE id=?').bind(session.id,inv.id).run();return c.redirect(session.url,303);}catch(e){console.error('Invoice checkout failed',e);return c.text('Could not start payment. Please try again or contact DJ Chan.',502);}
+});
+async function ensureEventPages(db){await db.prepare('CREATE TABLE IF NOT EXISTS event_pages (id TEXT PRIMARY KEY,slug TEXT NOT NULL UNIQUE,title TEXT NOT NULL,event_date TEXT NOT NULL,venue TEXT NOT NULL,description TEXT NOT NULL,image_url TEXT,ticket_url TEXT NOT NULL,published INTEGER NOT NULL DEFAULT 0)').run();}
+app.post('/admin/event-pages',async c=>{
+ if(!await isAdmin(c))return c.redirect('/admin',303);if(!validOrigin(c))return c.text('Invalid request origin',403);
+ const f=await c.req.formData(),id=textField(f,'id',80)||'event_'+crypto.randomUUID(),slug=textField(f,'slug',100),title=textField(f,'title',200),date=textField(f,'event_date',10),venue=textField(f,'venue',250),description=textField(f,'description',5000),ticket=safeUrl(textField(f,'ticket_url',1500)),rawImage=textField(f,'image_url',1500),image=rawImage?safeUrl(rawImage):'';
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!title||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!venue||!description||!ticket?.startsWith('https:')||(rawImage&&!image))return c.text('Complete the event fields and use an HTTPS ticket URL and valid image URL.',400);
+ await ensureEventPages(c.env.DB);
+ try{await c.env.DB.prepare('INSERT INTO event_pages (id,slug,title,event_date,venue,description,image_url,ticket_url,published) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET slug=excluded.slug,title=excluded.title,event_date=excluded.event_date,venue=excluded.venue,description=excluded.description,image_url=excluded.image_url,ticket_url=excluded.ticket_url,published=excluded.published').bind(id,slug,title,date,venue,description,image,ticket,f.get('published')==='1'?1:0).run();}catch(e){if(String(e).includes('UNIQUE'))return c.text('That URL name is in use. Please choose another.',409);throw e;}
+ return c.redirect('/admin?tab=eventpages&saved=1',303);
+});
+app.get('/events',async c=>{
+ await ensureEventPages(c.env.DB);const events=(await c.env.DB.prepare("SELECT * FROM event_pages WHERE published=1 AND event_date>=? ORDER BY event_date ASC").bind(new Date().toISOString().slice(0,10)).all()).results,config=c.get('siteConfig');return c.html(jsxDEV(PublicEvents,{events,siteUrl:c.env.SITE_URL,email:config.settings.CONTACT_EMAIL,instagram:config.settings.INSTAGRAM_URL}));
+});
+app.get('/events/:slug',async c=>{
+ await ensureEventPages(c.env.DB);const event=await c.env.DB.prepare('SELECT * FROM event_pages WHERE slug=? AND published=1').bind(c.req.param('slug')).first();if(!event)return c.notFound();const config=c.get('siteConfig');return c.html(jsxDEV(PublicEvents,{event,siteUrl:c.env.SITE_URL,email:config.settings.CONTACT_EMAIL,instagram:config.settings.INSTAGRAM_URL}));
+});
+
 app.get("/logo.svg", (c) => c.body("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><defs><linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#f6e6b4\"/><stop offset=\".48\" stop-color=\"#d4af57\"/><stop offset=\"1\" stop-color=\"#a67c32\"/></linearGradient></defs><rect width=\"512\" height=\"512\" rx=\"64\" fill=\"#08090e\"/><rect x=\"22\" y=\"22\" width=\"468\" height=\"468\" rx=\"48\" fill=\"none\" stroke=\"url(#gold)\" stroke-width=\"3\"/><path d=\"M96 344h320\" stroke=\"url(#gold)\" stroke-width=\"2\"/><text x=\"256\" y=\"285\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-weight=\"900\" font-size=\"208\" letter-spacing=\"-12\" fill=\"url(#gold)\">DJ</text><text x=\"260\" y=\"404\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-weight=\"700\" font-size=\"56\" letter-spacing=\"16\" fill=\"url(#gold)\">CHAN</text></svg>", 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" }));
 var ADMIN_COOKIE = "dj_admin";
 function sessionSecret(env2) {
@@ -5295,14 +5471,15 @@ async function ensureEventForBooking(db, bookingId) {
 }
 __name(ensureEventForBooking, "ensureEventForBooking");
 app.get("/", (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   return c.html(
     /* @__PURE__ */ jsxDEV(
       Landing,
       {
         siteUrl: e.SITE_URL,
         googleReviewUrl: e.GOOGLE_REVIEW_URL,
-        contactEmail: "bookings@djchannyc.com",
+        contactEmail: e.CONTACT_EMAIL,
+        config: c.get("siteConfig"),
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY
@@ -5311,13 +5488,14 @@ app.get("/", (c) => {
   );
 });
 app.get("/book", (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   return c.html(
     /* @__PURE__ */ jsxDEV(
       BookingPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: "bookings@djchannyc.com",
+        contactEmail: e.CONTACT_EMAIL,
+        config: c.get("siteConfig"),
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY,
@@ -5327,10 +5505,10 @@ app.get("/book", (c) => {
   );
 });
 app.post("/book", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   const form2 = await c.req.formData();
   const serviceId = String(form2.get("service_id") || "");
-  const service = getService(serviceId);
+  const service = getService(serviceId, c.get("siteConfig").packages);
   const name = String(form2.get("customer_name") || "").trim();
   const email = String(form2.get("email") || "").trim();
   const phone = String(form2.get("phone") || "").trim() || null;
@@ -5343,7 +5521,8 @@ app.post("/book", async (c) => {
       BookingPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: "bookings@djchannyc.com",
+        contactEmail: e.CONTACT_EMAIL,
+        config: c.get("siteConfig"),
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY,
@@ -5401,7 +5580,8 @@ app.post("/book", async (c) => {
       ResultPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: "bookings@djchannyc.com",
+        contactEmail: e.CONTACT_EMAIL,
+        config: c.get("siteConfig"),
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         ok: true,
@@ -5415,24 +5595,25 @@ app.post("/book", async (c) => {
   );
 });
 app.get("/success", (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   return c.html(
     /* @__PURE__ */ jsxDEV(
       ResultPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: "bookings@djchannyc.com",
+        contactEmail: e.CONTACT_EMAIL,
+        config: c.get("siteConfig"),
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         ok: true,
         heading: "You're booked!",
-        body: "Payment received \u2014 your date is reserved. A confirmation email is on its way. Can't wait to play your event!"
+        body: "Thank you. Your payment is being confirmed. Contact us if you need a receipt or have any questions."
       }
     )
   );
 });
 app.post("/webhook/stripe", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   const sig = c.req.header("stripe-signature");
   const raw2 = await c.req.text();
   if (!e.STRIPE_WEBHOOK_SECRET || !sig) return c.text("Webhook not configured", 400);
@@ -5442,7 +5623,13 @@ app.post("/webhook/stripe", async (c) => {
   if (event.type === "checkout.session.completed") {
     const obj = event.data.object;
     const bookingId = obj?.metadata?.booking_id || obj?.client_reference_id;
-    if (bookingId) {
+    if (bookingId && bookingId.startsWith("inv_") && obj.payment_status === "paid") {
+      await ensureInvoiceTables(e.DB);
+      const inv = await e.DB.prepare("SELECT * FROM invoices WHERE id=? AND stripe_session_id=?").bind(bookingId,obj.id).first();
+      if (inv && obj.currency === inv.currency) {
+        await e.DB.prepare("INSERT OR IGNORE INTO invoice_payments (id,invoice_id,amount_cents,note) VALUES (?,?,?,?)").bind("stripe_"+obj.id,bookingId,obj.amount_total,"Stripe payment").run();
+      }
+    } else if (bookingId) {
       await e.DB.prepare(`UPDATE bookings SET payment_status='paid' WHERE id=?`).bind(bookingId).run();
       await ensureEventForBooking(e.DB, bookingId);
     }
@@ -5450,14 +5637,17 @@ app.post("/webhook/stripe", async (c) => {
   return c.json({ received: true });
 });
 app.get("/admin", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   if (!await isAdmin(c)) return c.html(/* @__PURE__ */ jsxDEV(AdminLogin, { siteUrl: e.SITE_URL }));
   const bookings = (await e.DB.prepare(`SELECT * FROM bookings ORDER BY created_at DESC`).all()).results;
   const events = (await e.DB.prepare(`SELECT * FROM events ORDER BY event_date IS NULL, event_date ASC`).all()).results;
-  return c.html(/* @__PURE__ */ jsxDEV(AdminDashboard, { siteUrl: e.SITE_URL, currency: e.CURRENCY, bookings, events }));
+  const invoices = await invoiceList(e.DB);
+  await ensureEventPages(e.DB);
+  const eventPages=(await e.DB.prepare('SELECT * FROM event_pages ORDER BY event_date DESC').all()).results;
+  return c.html(jsxDEV(AdminDashboard, { siteUrl:e.SITE_URL, currency:e.CURRENCY, bookings, events, invoices, eventPages, config:c.get("siteConfig"), tab:c.req.query("tab") || "dashboard", saved:c.req.query("saved"), stripe:!!e.STRIPE_SECRET_KEY }));
 });
 app.post("/admin/login", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   const form2 = await c.req.formData();
   const password = String(form2.get("password") || "");
   if (password !== adminPassword(e)) {
@@ -5477,7 +5667,7 @@ app.post("/admin/logout", (c) => {
   return c.redirect("/admin", 303);
 });
 app.post("/admin/events", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   if (!await isAdmin(c)) return c.redirect("/admin", 303);
   const form2 = await c.req.formData();
   const title3 = String(form2.get("title") || "").trim();
@@ -5495,13 +5685,13 @@ app.post("/admin/events", async (c) => {
   return c.redirect("/admin", 303);
 });
 app.post("/admin/events/:id/delete", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   if (!await isAdmin(c)) return c.redirect("/admin", 303);
   await e.DB.prepare(`DELETE FROM events WHERE id=?`).bind(c.req.param("id")).run();
   return c.redirect("/admin", 303);
 });
 app.post("/admin/bookings/:id/paid", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   if (!await isAdmin(c)) return c.redirect("/admin", 303);
   const id = c.req.param("id");
   await e.DB.prepare(`UPDATE bookings SET payment_status='paid' WHERE id=?`).bind(id).run();
@@ -5509,7 +5699,7 @@ app.post("/admin/bookings/:id/paid", async (c) => {
   return c.redirect("/admin", 303);
 });
 app.post("/admin/bookings/:id/delete", async (c) => {
-  const e = c.env;
+  const e = { ...c.env, ...c.get("siteConfig").settings };
   if (!await isAdmin(c)) return c.redirect("/admin", 303);
   const id = c.req.param("id");
   await e.DB.prepare(`DELETE FROM events WHERE booking_id=?`).bind(id).run();
@@ -5538,4 +5728,5 @@ export {
   index_default as default
 };
 //# sourceMappingURL=index.js.map
+
 
