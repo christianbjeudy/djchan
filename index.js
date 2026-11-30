@@ -4804,6 +4804,7 @@ html,body{background:#0c0d13;overscroll-behavior-y:none}
  .about>div:not(.about-stats){grid-column:1;grid-row:1}
 }
 
+.about-stats{max-width:none;margin:24px 0 0;gap:12px}.about-stats .stat-big{padding:18px 10px}
 `;
 var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});\ndocument.querySelectorAll('.about-gallery').forEach(function(gallery){\n var images=gallery.querySelectorAll('.about-track img'),index=0;\n var motion=window.matchMedia('(prefers-reduced-motion: reduce)');\n setInterval(function(){\n  if(motion.matches||document.hidden||gallery.matches(':hover'))return;\n  index=(index+1)%images.length;\n  images.forEach(function(img,i){img.setAttribute('aria-hidden',String(i!==index));img.inert=i!==index;});\n },5500);\n});";
 
@@ -4930,12 +4931,13 @@ var Landing = /* @__PURE__ */ __name((p) => {
               /* @__PURE__ */ jsxDEV("div", { children: [
                 /* @__PURE__ */ jsxDEV("h2", { children: "Experience behind the decks" }),
                 /* @__PURE__ */ jsxDEV("p", { children: "With five years behind the decks and more than 100 events played, DJ Chan knows when to set the tone, when to get people dancing, and when to let a moment speak for itself." }),
-                /* @__PURE__ */ jsxDEV("p", { class: "muted", children: "Every booking includes a planning consultation so your timeline, must-play songs and do-not-play list are dialed in before you arrive." })
-              ] }),
+                /* @__PURE__ */ jsxDEV("p", { class: "muted", children: "Every booking includes a planning consultation so your timeline, must-play songs and do-not-play list are dialed in before you arrive." }),
               /* @__PURE__ */ jsxDEV("div", { class: "stats-row about-stats", children: STATS.map((s) => /* @__PURE__ */ jsxDEV("div", { class: "stat-big", children: [
                 /* @__PURE__ */ jsxDEV("div", { class: "n gold-text", children: s.n }),
                 /* @__PURE__ */ jsxDEV("div", { class: "l", children: s.l })
               ] })) })
+              ] }),
+
             ] }) }),
             /* @__PURE__ */ jsxDEV("section", { id: "reviews", class: "d-section", children: /* @__PURE__ */ jsxDEV("div", { class: "d-wrap", children: [
               /* @__PURE__ */ jsxDEV("h2", { children: "Reviews" }),
