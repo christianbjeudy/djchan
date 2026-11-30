@@ -5407,7 +5407,7 @@ app.post('/admin/invoices/:id/:action',async c=>{
   if(inv.stripe_session_id)return c.text('This invoice has an online payment session. Check its status in Stripe before recording an offline payment.',409);
   const form=await c.req.formData(),amount=Math.round(Number(form.get('amount'))*100),paymentId=textField(form,'payment_id',80);
   if(inv.status!=='sent'||!Number.isFinite(amount)||amount<=0||amount>inv.total_cents-inv.paid_cents||!/^manual_[a-f0-9-]{36}$/.test(paymentId))return c.text('Invalid payment amount or already settled invoice.',400);
-  await c.env.DB.prepare('INSERT OR IGNORE INTO invoice_payments (id,invoice_id,amount_cents,note) VALUES (?,?,?,?)').bind(paymentId,inv.id,amount,textField(form,'note',250)||'Manual payment').run();
+  await c.env.DB.prepare("INSERT OR IGNORE INTO invoice_payments (id,invoice_id,amount_cents,note) SELECT ?,?,?,? WHERE ? <= (SELECT total_cents-COALESCE((SELECT SUM(amount_cents) FROM invoice_payments WHERE invoice_id=?),0) FROM invoices WHERE id=? AND status='sent')").bind(paymentId,inv.id,amount,textField(form,'note',250)||'Manual payment',amount,inv.id,inv.id).run();
  }else return c.notFound();return c.redirect('/admin/invoices/'+inv.id,303);
 });
 app.get('/invoice/:token',async c=>{
