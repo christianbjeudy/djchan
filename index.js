@@ -4782,8 +4782,16 @@ html,body{background:#0c0d13;overscroll-behavior-y:none}
 @media(prefers-reduced-motion:reduce){.hero-scene .skyline,.hero-scene .starfield::before,.hero-scene .starfield::after{animation:none}}
 
 .footer-credit,.d-foot .foot-links a.footer-credit{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #896a40;border-radius:6px;color:#f4dda0;font-size:12px;line-height:1.4;min-height:40px}.footer-credit:hover{background:#d4af5715}.foot-links{align-items:center}
+.about-gallery{overflow:hidden;min-width:0;border:1px solid #896a40;border-radius:16px;background:#17171e;box-shadow:0 18px 45px #0005}
+.about-track{display:flex;transition:transform .65s ease;will-change:transform}
+.about-track img{flex:0 0 100%;width:100%;min-width:0;aspect-ratio: .71;object-fit:contain;background:#d8d6d3}
+.about-gallery .gallery-controls{flex-wrap:wrap;gap:10px;padding:12px}
+.about-gallery .portrait-pause{font-size:12px;padding:8px 12px}
+.about-stats{grid-column:1 / -1;max-width:750px;width:100%;margin:18px auto 0}
+@media(prefers-reduced-motion:reduce){.about-track{transition:none}}
+
 `;
-var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});";
+var GALLERY_JS = "document.querySelectorAll('.hero-gallery').forEach(function (gallery) {\n  var slides = gallery.querySelectorAll('.hero-slide');\n  var controls = gallery.querySelector('.gallery-controls');\n  if (!controls || slides.length < 2) return;\n  var index = 0;\n  controls.hidden = false;\n  controls.querySelectorAll('button').forEach(function (button) {\n    button.addEventListener('click', function () {\n      slides[index].hidden = true;\n      index = (index + Number(button.dataset.step) + slides.length) % slides.length;\n      slides[index].hidden = false;\n      controls.querySelector('[aria-live]').textContent = (index + 1) + ' / ' + slides.length;\n    });\n  });\n});\ndocument.querySelectorAll('.about-gallery').forEach(function(gallery) {\n  var index=0, paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n  var images=gallery.querySelectorAll('.about-track img');\n  var pause=gallery.querySelector('.portrait-pause');\n  function show(next) {\n    index=(next+images.length)%images.length;\n    gallery.querySelector('.about-track').style.transform='translateX(-'+(100*index)+'%)';\n    images.forEach(function(img,i){img.setAttribute('aria-hidden',String(i!==index));img.inert=i!==index;});\n    gallery.querySelector('.portrait-count').textContent=(index+1)+' / '+images.length;\n  }\n  function label(){pause.textContent=paused?'Play slideshow':'Pause slideshow';}\n  label();\n  gallery.querySelectorAll('[data-step]').forEach(function(button){button.addEventListener('click',function(){paused=true;label();show(index+Number(button.dataset.step));});});\n  pause.addEventListener('click',function(){paused=!paused;label();});\n  setInterval(function(){if(!paused&&!document.hidden&&!gallery.matches(':hover')&&!gallery.contains(document.activeElement))show(index+1);},5500);\n});\n";
 
 // src/pages/landing.tsx
 var STATS = [
@@ -4807,6 +4815,20 @@ function HeroGallery() {
       jsxDEV("span", { "aria-live": "polite", children: "1 / " + slides.length }),
       jsxDEV("button", { type: "button", "data-step": "1", "aria-label": "Next image", children: "→" })
     ] }) : null
+  ] });
+}
+function AboutGallery() {
+  return jsxDEV("section", { class: "about-gallery", "aria-label": "DJ Chan portraits", children: [
+    jsxDEV("div", { class: "about-track", children: [
+      jsxDEV("img", { src: "/media/about-standing.jpg", alt: "DJ Chan holding a DJ controller over his shoulder", width: 776, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "false" }),
+      jsxDEV("img", { src: "/media/about-seated.jpg", alt: "DJ Chan seated with his DJ controller", width: 783, height: 1100, loading: "lazy", decoding: "async", "aria-hidden": "true", inert: true })
+    ] }),
+    jsxDEV("div", { class: "gallery-controls", children: [
+      jsxDEV("button", { type: "button", "data-step": "-1", "aria-label": "Previous portrait", children: "←" }),
+      jsxDEV("span", { class: "portrait-count", "aria-live": "off", children: "1 / 2" }),
+      jsxDEV("button", { type: "button", "data-step": "1", "aria-label": "Next portrait", children: "→" }),
+      jsxDEV("button", { type: "button", class: "portrait-pause", children: "Pause slideshow" })
+    ] })
   ] });
 }
 var Landing = /* @__PURE__ */ __name((p) => {
@@ -4896,12 +4918,13 @@ var Landing = /* @__PURE__ */ __name((p) => {
               ] })) })
             ] }) }),
             /* @__PURE__ */ jsxDEV("section", { id: "about", class: "d-section", children: /* @__PURE__ */ jsxDEV("div", { class: "d-wrap about", children: [
+              jsxDEV(AboutGallery, {}),
               /* @__PURE__ */ jsxDEV("div", { children: [
                 /* @__PURE__ */ jsxDEV("h2", { children: "Experience behind the decks" }),
                 /* @__PURE__ */ jsxDEV("p", { children: "With five years behind the decks and more than 100 events played, DJ Chan knows when to set the tone, when to get people dancing, and when to let a moment speak for itself." }),
                 /* @__PURE__ */ jsxDEV("p", { class: "muted", children: "Every booking includes a planning consultation so your timeline, must-play songs and do-not-play list are dialed in before you arrive." })
               ] }),
-              /* @__PURE__ */ jsxDEV("div", { class: "stats-row", children: STATS.map((s) => /* @__PURE__ */ jsxDEV("div", { class: "stat-big", children: [
+              /* @__PURE__ */ jsxDEV("div", { class: "stats-row about-stats", children: STATS.map((s) => /* @__PURE__ */ jsxDEV("div", { class: "stat-big", children: [
                 /* @__PURE__ */ jsxDEV("div", { class: "n gold-text", children: s.n }),
                 /* @__PURE__ */ jsxDEV("div", { class: "l", children: s.l })
               ] })) })
