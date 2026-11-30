@@ -5300,7 +5300,7 @@ app.get("/", (c) => {
       {
         siteUrl: e.SITE_URL,
         googleReviewUrl: e.GOOGLE_REVIEW_URL,
-        contactEmail: e.CONTACT_EMAIL,
+        contactEmail: "bookings@djchannyc.com",
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY
@@ -5315,7 +5315,7 @@ app.get("/book", (c) => {
       BookingPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: e.CONTACT_EMAIL,
+        contactEmail: "bookings@djchannyc.com",
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY,
@@ -5341,7 +5341,7 @@ app.post("/book", async (c) => {
       BookingPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: e.CONTACT_EMAIL,
+        contactEmail: "bookings@djchannyc.com",
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         currency: e.CURRENCY,
@@ -5399,7 +5399,7 @@ app.post("/book", async (c) => {
       ResultPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: e.CONTACT_EMAIL,
+        contactEmail: "bookings@djchannyc.com",
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         ok: true,
@@ -5419,7 +5419,7 @@ app.get("/success", (c) => {
       ResultPage,
       {
         siteUrl: e.SITE_URL,
-        contactEmail: e.CONTACT_EMAIL,
+        contactEmail: "bookings@djchannyc.com",
         instagram: e.INSTAGRAM_URL,
         tiktok: e.TIKTOK_URL,
         ok: true,
